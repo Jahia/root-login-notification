@@ -42,6 +42,7 @@ public class RootLoginListenerTest {
         listener = new RootLoginListener();
         listener.setMailService(mailService);
         listener.setConfig(config);
+        listener.setSiteKeyResolver(host -> null);
 
         when(mailService.isEnabled()).thenReturn(true);
         when(mailService.defaultSender()).thenReturn("noreply@example.com");
@@ -104,7 +105,8 @@ public class RootLoginListenerTest {
 
     @Test
     public void sendsNotificationForRootLoginWithSanitizedValues() {
-        HttpServletRequest req = request("203.0.113.7", null, "host.example.com", "mysite");
+        listener.setSiteKeyResolver(host -> "host.example.com".equals(host) ? "mysite" : null);
+        HttpServletRequest req = request(null, "203.0.113.7", "host.example.com", "mysite");
         listener.onEvent(rootEvent(req));
 
         ArgumentCaptor<String> sender = ArgumentCaptor.forClass(String.class);
@@ -180,13 +182,11 @@ public class RootLoginListenerTest {
     }
 
     @Test
-    public void keepsFirstEntryOfXForwardedForChain() {
-        HttpServletRequest req = request("198.51.100.9, 10.0.0.1, 10.0.0.2", null, "host", "site");
+    public void ipIsTheConnectionAddress() {
+        HttpServletRequest req = request("198.51.100.9, 10.0.0.1", "192.0.2.10", "host", "site");
         listener.onEvent(rootEvent(req));
 
-        ArgumentCaptor<String> body = ArgumentCaptor.forClass(String.class);
-        verify(mailService).sendMessage(any(), any(), any(), any(), any(), any(), body.capture());
-        assertThat(body.getValue()).contains("198.51.100.9").doesNotContain("10.0.0.2");
+        assertThat(sentBody()).isEqualTo("IP: 192.0.2.10 at " + RootLoginListener.formatLoginTime(0L));
     }
 
     @Test
@@ -255,21 +255,6 @@ public class RootLoginListenerTest {
                 });
     }
 
-    // ── S14 — U1 REMEDIATED: XFF is advisory, real socket peer surfaced alongside it ─
-
-    @Test
-    public void forgedXForwardedForIsShownAlongsideRealSocketPeer() {
-        // REMEDIATION (U1): x-forwarded-for is client-controllable and therefore advisory. The alert
-        // now surfaces the real TCP socket peer (getRemoteAddr) alongside the forwarded value, so a
-        // spoofed XFF can no longer HIDE the actual peer. Both values must appear in the body.
-        HttpServletRequest req = request("1.2.3.4", "10.0.0.9", "host", "site");
-        listener.onEvent(rootEvent(req));
-
-        String body = sentBody();
-        assertThat(body).contains("1.2.3.4");   // forwarded (advisory) value still reported
-        assertThat(body).contains("10.0.0.9");  // real socket peer now also reported — cannot be hidden
-    }
-
     // ── S15 — U2 DOCUMENTED DECISION: Host header remains advisory (accepted limitation) ─
 
     @Test
@@ -290,7 +275,7 @@ public class RootLoginListenerTest {
     @Test
     public void stripsAndEscapesXssPayloadInBodyIp() {
         when(config.getBody()).thenReturn("Connection IP: {ip} at {time}");
-        HttpServletRequest req = request("1.2.3.4<script>alert(1)</script>&\"", null, "host", "site");
+        HttpServletRequest req = request(null, "1.2.3.4<script>alert(1)</script>&\"", "host", "site");
         listener.onEvent(rootEvent(req));
 
         // sanitizeHost strips everything but [A-Za-z0-9._:\-] (leaving 1.2.3.4scriptalert1script),
@@ -328,7 +313,8 @@ public class RootLoginListenerTest {
         // Site flows through resolveSite -> sanitizeHeader; a 300-char site must be capped to 255.
         String longSite = repeat("b", 300);
         when(config.getSubject()).thenReturn("{site}");
-        HttpServletRequest req = request(null, "10.0.0.1", "host", longSite);
+        listener.setSiteKeyResolver(host -> longSite);
+        HttpServletRequest req = request(null, "10.0.0.1", "host", "site");
         listener.onEvent(rootEvent(req));
 
         assertThat(sentSubject().length()).isEqualTo(255);
@@ -342,6 +328,25 @@ public class RootLoginListenerTest {
         listener.onEvent(rootEvent(req));
 
         assertThat(sentBody()).contains("192.0.2.55");
+    }
+
+    // ── {site} — the site that serves the login's host name ─────────────────────────
+
+    @Test
+    public void siteIsTheSiteThatServesTheHost() {
+        listener.setSiteKeyResolver(host -> "www.acme.example".equals(host) ? "acme" : null);
+        HttpServletRequest req = request(null, "10.0.0.1", "www.acme.example", "Équipe d'été & co");
+        listener.onEvent(rootEvent(req));
+
+        assertThat(sentSubject()).isEqualTo("[www.acme.example - acme] root login");
+    }
+
+    @Test
+    public void siteFallsBackToSystemSiteForAHostNoSiteServes() {
+        HttpServletRequest req = request(null, "10.0.0.1", "unknown.example", "mysite");
+        listener.onEvent(rootEvent(req));
+
+        assertThat(sentSubject()).isEqualTo("[unknown.example - systemsite] root login");
     }
 
     // ── S17 — {time} formatting seam (server-default timezone) ───────────────────────

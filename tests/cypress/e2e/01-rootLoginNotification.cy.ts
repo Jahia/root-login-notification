@@ -258,6 +258,41 @@ describe('Root Login Notification', () => {
             });
         });
 
+        it('subject names the site that serves the host of the login', () => {
+            const typedSite = 'R&D <b>team</b>';
+            cy.login();
+            cy.apollo({
+                mutation: saveSettings,
+                variables: {
+                    recipient: testRecipient,
+                    subject: '[{server} - {site}] ' + testSubjectTemplate,
+                    body: testBody
+                }
+            });
+            cy.mailpitDeleteAllEmails();
+            cy.clearCookies();
+
+            cy.request({
+                method: 'POST',
+                url: '/cms/login',
+                form: true,
+                body: {
+                    username: 'root',
+                    password: Cypress.env('SUPER_USER_PASSWORD'),
+                    site: typedSite,
+                    redirect: '/'
+                },
+                followRedirect: false,
+                failOnStatusCode: false
+            });
+
+            cy.mailpitHasEmailsByTo(testRecipient, 0, 50, {timeout: 30000});
+            cy.mailpitGetMail().then(mail => {
+                expect(mail.Subject).to.not.contain(typedSite);
+                expect(mail.Subject).to.match(/^\[[^\]]* - [A-Za-z0-9_-]+\] Connection notification to the root account$/);
+            });
+        });
+
         it('does not send a notification email when a non-root user logs in', () => {
             // Start from a known-empty inbox and a clean session so no prior root cookie leaks in.
             cy.mailpitDeleteAllEmails();
