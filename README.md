@@ -79,7 +79,6 @@ Returns `true` on success, `false` on error. Passing `null` for `recipient` or `
 
 ## Security & trust model
 
-The `{ip}` and `{server}` tokens derive from client-controllable request data:
-
-- **`{ip}`** — read from `X-Forwarded-For` (advisory: any client can forge it, as no trusted-proxy chain is enforced). The real TCP socket peer (`getRemoteAddr()`) is always reported alongside it (e.g. `1.2.3.4 (socket: 10.0.0.9)`), so a spoofed XFF cannot hide the connecting peer.
+- **`{ip}`** — the connection address as Jahia resolves it (`getRemoteAddr()`). Behind a reverse proxy, this is the proxy's address unless Tomcat's `RemoteIpValve` is configured with that proxy as trusted, in which case it is the client address the proxy reports.
+- **`{site}`** — the key of the site that serves the host name of the login request, or `systemsite` when no site serves it.
 - **`{server}`** — the client-supplied Host header (advisory). CR/LF header-injection is stripped, but forgery of an otherwise-valid hostname is out of scope for this notification.
