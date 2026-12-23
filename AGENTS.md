@@ -6,7 +6,7 @@ Jahia OSGi module that sends an email notification whenever the root account suc
 
 - **artifactId**: `root-login-notification` | **version**: `2.0.5-SNAPSHOT`
 - **Java package**: `org.jahia.community.rootloginnotification`
-- **jahia-depends**: `default,graphql-dxm-provider,richtext-ckeditor5`
+- **jahia-depends**: `default,graphql-dxm-provider,richtext-ckeditor5,app-shell=4.1`
 - **OSGi config PID**: `org.jahia.community.rootloginnotification`
 
 ## Architecture
