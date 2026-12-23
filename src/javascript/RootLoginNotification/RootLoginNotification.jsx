@@ -19,7 +19,7 @@ import {
     TextTransformation,
     Underline
 } from 'ckeditor5';
-import styles from './RootLoginNotification.scss';
+import styles from './RootLoginNotification.module.scss';
 import {GET_SETTINGS, SAVE_SETTINGS} from './RootLoginNotification.gql';
 
 const isValidEmail = val => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(val);
