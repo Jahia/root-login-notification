@@ -5,7 +5,7 @@
     <parent>
         <artifactId>jahia-modules</artifactId>
         <groupId>org.jahia.modules</groupId>
-        <version>8.2.1.0</version>
+        <version>8.2.3.11</version>
     </parent>
     <groupId>org.jahia.community</groupId>
     <artifactId>root-login-notification</artifactId>
@@ -22,10 +22,10 @@
     </scm>
 
     <properties>
-        <yarn.arguments>build:production</yarn.arguments>
+        <yarn.arguments>build</yarn.arguments>
         <jahia-deploy-on-site>all</jahia-deploy-on-site>
         <jahia-module-type>system</jahia-module-type>
-        <jahia-depends>default,graphql-dxm-provider,richtext-ckeditor5</jahia-depends>
+        <jahia-depends>default,graphql-dxm-provider,richtext-ckeditor5,app-shell=4.1</jahia-depends>
     </properties>
 
     <dependencies>

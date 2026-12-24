@@ -8,7 +8,7 @@
  *   - AGENTS.md          ("version": `x.y.z`)
  *
  * Exits 1 when they diverge. RED today (2.0.4 / 2.0.1 / 2.0.2); Stage 7 aligns them.
- * Plain Node, no dependencies. Run with:  node scripts/check-version-consistency.js
+ * Plain Node, no dependencies. Run with:  node scripts/check-version-consistency.cjs
  * (also wired as the `check:versions` npm script).
  */
 'use strict';
