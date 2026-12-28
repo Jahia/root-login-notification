@@ -73,6 +73,18 @@
     border-color: #c62828;
 }
 
+/* The tripled class outranks the pale focus outline of the Moonstone Input. #0077cc on white = 4.6:1 (SC 1.4.11, 2.4.7). */
+.rln_input.rln_input.rln_input:focus-within {
+    outline: 2px solid #0077cc;
+    outline-offset: 2px;
+    border-color: #0077cc;
+}
+
+.rln_input--error.rln_input--error.rln_input--error:focus-within {
+    outline-color: #c62828;
+    border-color: #c62828;
+}
+
 .rln_errorMsg {
     font-size: 0.75rem;
     color: #c62828;
