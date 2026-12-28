@@ -10,23 +10,16 @@
     border: 0;
 }
 
-/* M-05: skip link — visible on focus, hidden off-screen otherwise */
-.rln_skipLink {
-    position: absolute;
-    top: -100%;
-    left: 0;
-    padding: 0.5rem 1rem;
-    background: #fff;
-    border: 2px solid #0077cc;
-    border-radius: 4px;
-    font-size: 0.875rem;
-    z-index: 9999;
-    text-decoration: none;
-    color: #0077cc;
+/* The wrapper of LayoutContent wraps its flex column, so the content takes the width of the page. */
+.rln_layout {
+    flex-wrap: nowrap;
+    width: 100%;
+}
 
-    &:focus {
-        top: 0;
-    }
+/* The white card that holds the content of the page, on the grey background of the administration. */
+.rln_card {
+    box-sizing: border-box;
+    width: 100%;
 }
 
 .rln_loading {
@@ -36,34 +29,15 @@
     padding: 3rem;
 }
 
-.rln_container {
-    /* M-06: width: 100% prevents overflow on narrow viewports */
-    width: 100%;
-    padding: 1.5rem 2rem;
-    max-width: 700px;
-    box-sizing: border-box;
-}
-
-.rln_header {
-    margin-bottom: 0.5rem;
-
-    h2 {
-        font-size: 1.25rem;
-        font-weight: 600;
-        margin: 0;
-    }
-}
-
 .rln_description {
-    margin-bottom: 1.5rem;
-    color: #666;
+    margin-bottom: var(--moon-spacing-medium);
 }
 
 .rln_form {
     display: flex;
     flex-direction: column;
     gap: 1.25rem;
-    margin-bottom: 1.75rem;
+    max-width: 700px;
 }
 
 /* M-03: required fields note */
@@ -88,27 +62,9 @@
 .rln_input {
     /* M-06: min() clamps to container width at 200% zoom */
     width: min(420px, 100%);
-    /* M-06: px → rem for zoom reflow */
-    padding: 0.375rem 0.625rem;
-    /* #767676 on white = 4.54:1 — replaces #ccc which was ~1.6:1 (fails SC 1.4.11) */
-    border: 1px solid #767676;
-    border-radius: 4px;
-    font-size: 0.875rem;
-
-    &:focus {
-        /* 2px outline replaces outline:none — SC 2.4.7 Focus Visible */
-        outline: 2px solid #0077cc;
-        outline-offset: 2px;
-        border-color: #0077cc;
-    }
 
     &--error {
         border-color: #c62828;
-
-        &:focus {
-            outline-color: #c62828;
-            border-color: #c62828;
-        }
     }
 }
 
@@ -139,14 +95,8 @@
     }
 }
 
-.rln_actions {
-    display: flex;
-    flex-direction: column;
-    gap: 0.75rem;
-    align-items: flex-start;
-}
-
 .rln_alert {
+    margin-bottom: var(--moon-spacing-medium);
     padding: 10px 14px;
     border-radius: 4px;
     font-size: 0.875rem;

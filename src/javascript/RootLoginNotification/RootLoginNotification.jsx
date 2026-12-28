@@ -1,7 +1,7 @@
 import React, {useEffect, useRef, useState} from 'react';
 import {useMutation, useQuery} from '@apollo/client';
 import {useTranslation} from 'react-i18next';
-import {Button, Loader, Typography} from '@jahia/moonstone';
+import {Button, Header, Input, LayoutContent, Loader, Paper, Typography} from '@jahia/moonstone';
 import {CKEditor} from '@ckeditor/ckeditor5-react';
 import {
     Autoformat,
@@ -177,20 +177,33 @@ export const RootLoginNotificationAdmin = () => {
 
     const hasErrors = Boolean(errors.recipient || errors.sender);
 
+    const header = (
+        <Header
+            title={t('label.title')}
+            mainActions={
+                <Button
+                    size="big"
+                    label={t('label.save')}
+                    isDisabled={loading || saving || hasErrors}
+                    onClick={handleSave}
+                />
+            }
+        />
+    );
+
     if (loading) {
         return (
-            <div className={styles.rln_loading} role="status">
-                <span className={styles.rln_sr_only}>{t('label.loading')}</span>
-                <Loader size="big"/>
-            </div>
+            <LayoutContent hasPadding className={styles.rln_layout} header={header}>
+                <div className={styles.rln_loading} role="status">
+                    <span className={styles.rln_sr_only}>{t('label.loading')}</span>
+                    <Loader size="big"/>
+                </div>
+            </LayoutContent>
         );
     }
 
     return (
-        <div className={styles.rln_container}>
-            {/* M-05: skip link to bypass header/description for keyboard users */}
-            <a href="#rln-main" className={styles.rln_skipLink}>{t('label.skipToForm')}</a>
-
+        <LayoutContent hasPadding className={styles.rln_layout} header={header}>
             {/* C-01: two fixed-role live regions — AT registers role at mount, never mutate role */}
             <div role="status" aria-live="polite" aria-atomic="true" className={styles.rln_sr_only}>
                 {saveStatus === 'success' ? t('label.saveSuccess') : ''}
@@ -199,133 +212,121 @@ export const RootLoginNotificationAdmin = () => {
                 {saveStatus === 'error' ? t('label.saveError') : ''}
             </div>
 
-            <div className={styles.rln_header}>
-                <h2>{t('label.title')}</h2>
-            </div>
-
-            <div className={styles.rln_description}>
-                <Typography>{t('label.description')}</Typography>
-            </div>
-
-            <div id="rln-main" className={styles.rln_form}>
-                {/* M-03: required fields note */}
-                <p className={styles.rln_requiredNote}>
-                    <span aria-hidden="true">* </span>{t('label.requiredFieldsNote')}
-                </p>
-
-                <div className={styles.rln_fieldGroup}>
-                    <label className={styles.rln_label} htmlFor="rln-recipient">
-                        {t('label.recipient')}
-                        <span aria-hidden="true"> *</span>
-                        <span className={styles.rln_sr_only}> ({t('label.required')})</span>
-                    </label>
-                    <span id="rln-recipient-hint" className={styles.rln_sr_only}>
-                        {t('label.recipientPlaceholder')}
-                    </span>
-                    <input
-                        ref={recipientInputRef}
-                        required
-                        type="email"
-                        id="rln-recipient"
-                        className={`${styles.rln_input}${errors.recipient ? ` ${styles['rln_input--error']}` : ''}`}
-                        value={formState.recipient}
-                        placeholder={t('label.recipientPlaceholder')}
-                        autoComplete="email"
-                        aria-invalid={Boolean(errors.recipient)}
-                        aria-describedby={['rln-recipient-hint', errors.recipient ? 'rln-recipient-error' : ''].filter(Boolean).join(' ')}
-                        onChange={handleChange('recipient')}
-                        onBlur={handleBlur('recipient')}
-                    />
-                    {errors.recipient && (
-                        <span id="rln-recipient-error" className={styles.rln_errorMsg}>{errors.recipient}</span>
-                    )}
+            {saveStatus === 'success' && (
+                <div aria-hidden="true" className={`${styles.rln_alert} ${styles['rln_alert--success']}`}>
+                    <span className={styles.rln_alertIcon}>✓</span> {t('label.saveSuccess')}
                 </div>
-
-                <div className={styles.rln_fieldGroup}>
-                    <label className={styles.rln_label} htmlFor="rln-sender">
-                        {t('label.sender')}
-                        <span aria-hidden="true"> *</span>
-                        <span className={styles.rln_sr_only}> ({t('label.required')})</span>
-                    </label>
-                    <span id="rln-sender-hint" className={styles.rln_sr_only}>
-                        {t('label.senderPlaceholder')}
-                    </span>
-                    <input
-                        ref={senderInputRef}
-                        required
-                        type="email"
-                        id="rln-sender"
-                        className={`${styles.rln_input}${errors.sender ? ` ${styles['rln_input--error']}` : ''}`}
-                        value={formState.sender}
-                        placeholder={t('label.senderPlaceholder')}
-                        autoComplete="email"
-                        aria-invalid={Boolean(errors.sender)}
-                        aria-describedby={['rln-sender-hint', errors.sender ? 'rln-sender-error' : ''].filter(Boolean).join(' ')}
-                        onChange={handleChange('sender')}
-                        onBlur={handleBlur('sender')}
-                    />
-                    {errors.sender && (
-                        <span id="rln-sender-error" className={styles.rln_errorMsg}>{errors.sender}</span>
-                    )}
+            )}
+            {saveStatus === 'error' && (
+                <div aria-hidden="true" className={`${styles.rln_alert} ${styles['rln_alert--error']}`}>
+                    <span className={styles.rln_alertIcon}>✕</span> {t('label.saveError')}
                 </div>
+            )}
 
-                <div className={styles.rln_fieldGroup}>
-                    <label className={styles.rln_label} htmlFor="rln-subject">
-                        {t('label.subject')}
-                    </label>
-                    <input
-                        type="text"
-                        id="rln-subject"
-                        className={styles.rln_input}
-                        value={formState.subject}
-                        aria-describedby="rln-subject-hint"
-                        autoComplete="off"
-                        onChange={handleChange('subject')}
-                    />
-                    <span id="rln-subject-hint" className={styles.rln_fieldHint}>{t('label.subjectHint')}</span>
-                </div>
+            <Paper className={styles.rln_card}>
+                <Typography className={styles.rln_description}>{t('label.description')}</Typography>
 
-                <div className={styles.rln_fieldGroup}>
-                    {/* C-03: aria-hidden="false" removed (WAI-ARIA spec violation on visible elements) */}
-                    <span id="rln-body-label" className={styles.rln_label}>
-                        {t('label.body')}
-                    </span>
-                    {/* C-03/M-04: label/describe set directly on contenteditable via onReady — avoids double-label from role="group" + onReady combination */}
-                    <div
-                        className={`${styles.rln_editor}${saving ? ` ${styles['rln_editor--disabled']}` : ''}`}
-                    >
-                        <CKEditor
-                            editor={ClassicEditor}
-                            config={editorConfig}
-                            disabled={saving}
-                            data={formState.body}
-                            onChange={handleBodyChange}
-                            onReady={handleEditorReady}
+                <div id="rln-main" className={styles.rln_form}>
+                    {/* M-03: required fields note */}
+                    <p className={styles.rln_requiredNote}>
+                        <span aria-hidden="true">* </span>{t('label.requiredFieldsNote')}
+                    </p>
+
+                    <div className={styles.rln_fieldGroup}>
+                        <label className={styles.rln_label} htmlFor="rln-recipient">
+                            {t('label.recipient')}
+                            <span aria-hidden="true"> *</span>
+                            <span className={styles.rln_sr_only}> ({t('label.required')})</span>
+                        </label>
+                        <span id="rln-recipient-hint" className={styles.rln_sr_only}>
+                            {t('label.recipientPlaceholder')}
+                        </span>
+                        <Input
+                            ref={recipientInputRef}
+                            required
+                            type="email"
+                            id="rln-recipient"
+                            className={`${styles.rln_input}${errors.recipient ? ` ${styles['rln_input--error']}` : ''}`}
+                            value={formState.recipient}
+                            placeholder={t('label.recipientPlaceholder')}
+                            autoComplete="email"
+                            aria-invalid={Boolean(errors.recipient)}
+                            aria-describedby={['rln-recipient-hint', errors.recipient ? 'rln-recipient-error' : ''].filter(Boolean).join(' ')}
+                            onChange={handleChange('recipient')}
+                            onBlur={handleBlur('recipient')}
                         />
+                        {errors.recipient && (
+                            <span id="rln-recipient-error" className={styles.rln_errorMsg}>{errors.recipient}</span>
+                        )}
                     </div>
-                    <span id="rln-body-hint" className={styles.rln_fieldHint}>{t('label.bodyHint')}</span>
-                </div>
-            </div>
 
-            <div className={styles.rln_actions}>
-                {saveStatus === 'success' && (
-                    <div aria-hidden="true" className={`${styles.rln_alert} ${styles['rln_alert--success']}`}>
-                        <span className={styles.rln_alertIcon}>✓</span> {t('label.saveSuccess')}
+                    <div className={styles.rln_fieldGroup}>
+                        <label className={styles.rln_label} htmlFor="rln-sender">
+                            {t('label.sender')}
+                            <span aria-hidden="true"> *</span>
+                            <span className={styles.rln_sr_only}> ({t('label.required')})</span>
+                        </label>
+                        <span id="rln-sender-hint" className={styles.rln_sr_only}>
+                            {t('label.senderPlaceholder')}
+                        </span>
+                        <Input
+                            ref={senderInputRef}
+                            required
+                            type="email"
+                            id="rln-sender"
+                            className={`${styles.rln_input}${errors.sender ? ` ${styles['rln_input--error']}` : ''}`}
+                            value={formState.sender}
+                            placeholder={t('label.senderPlaceholder')}
+                            autoComplete="email"
+                            aria-invalid={Boolean(errors.sender)}
+                            aria-describedby={['rln-sender-hint', errors.sender ? 'rln-sender-error' : ''].filter(Boolean).join(' ')}
+                            onChange={handleChange('sender')}
+                            onBlur={handleBlur('sender')}
+                        />
+                        {errors.sender && (
+                            <span id="rln-sender-error" className={styles.rln_errorMsg}>{errors.sender}</span>
+                        )}
                     </div>
-                )}
-                {saveStatus === 'error' && (
-                    <div aria-hidden="true" className={`${styles.rln_alert} ${styles['rln_alert--error']}`}>
-                        <span className={styles.rln_alertIcon}>✕</span> {t('label.saveError')}
+
+                    <div className={styles.rln_fieldGroup}>
+                        <label className={styles.rln_label} htmlFor="rln-subject">
+                            {t('label.subject')}
+                        </label>
+                        <Input
+                            type="text"
+                            id="rln-subject"
+                            className={styles.rln_input}
+                            value={formState.subject}
+                            aria-describedby="rln-subject-hint"
+                            autoComplete="off"
+                            onChange={handleChange('subject')}
+                        />
+                        <span id="rln-subject-hint" className={styles.rln_fieldHint}>{t('label.subjectHint')}</span>
                     </div>
-                )}
-                <Button
-                    label={t('label.save')}
-                    variant="primary"
-                    isDisabled={saving || hasErrors}
-                    onClick={handleSave}
-                />
-            </div>
-        </div>
+
+                    <div className={styles.rln_fieldGroup}>
+                        {/* C-03: aria-hidden="false" removed (WAI-ARIA spec violation on visible elements) */}
+                        <span id="rln-body-label" className={styles.rln_label}>
+                            {t('label.body')}
+                        </span>
+                        {/* C-03/M-04: label/describe set directly on contenteditable via onReady — avoids double-label from role="group" + onReady combination */}
+                        <div
+                            className={`${styles.rln_editor}${saving ? ` ${styles['rln_editor--disabled']}` : ''}`}
+                        >
+                            <CKEditor
+                                editor={ClassicEditor}
+                                config={editorConfig}
+                                disabled={saving}
+                                data={formState.body}
+                                onChange={handleBodyChange}
+                                onReady={handleEditorReady}
+                            />
+                        </div>
+                        <span id="rln-body-hint" className={styles.rln_fieldHint}>{t('label.bodyHint')}</span>
+                    </div>
+                </div>
+            </Paper>
+        </LayoutContent>
     );
 };
 

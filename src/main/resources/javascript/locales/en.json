@@ -4,7 +4,6 @@
     "title": "Root Login Notification Settings",
     "description": "Configure the email sent to administrators when the root account successfully logs in.",
     "loading": "Loading, please wait.",
-    "skipToForm": "Skip to form",
     "required": "required",
     "requiredFieldsNote": "Fields marked with * are required",
     "recipient": "Recipient",
