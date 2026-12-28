@@ -130,7 +130,7 @@ describe('Root Login Notification', () => {
         it('shows the admin panel title', () => {
             cy.login();
             cy.visit(adminPath);
-            cy.contains('Root Login Notification Settings').should('be.visible');
+            cy.contains('h1', 'Root Login Notification Settings').should('be.visible');
         });
 
         it('shows recipient and sender input fields', () => {

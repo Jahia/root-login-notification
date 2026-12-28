@@ -245,6 +245,7 @@ export const RootLoginNotificationAdmin = () => {
                             ref={recipientInputRef}
                             required
                             type="email"
+                            size="big"
                             id="rln-recipient"
                             className={`${styles.rln_input}${errors.recipient ? ` ${styles['rln_input--error']}` : ''}`}
                             value={formState.recipient}
@@ -273,6 +274,7 @@ export const RootLoginNotificationAdmin = () => {
                             ref={senderInputRef}
                             required
                             type="email"
+                            size="big"
                             id="rln-sender"
                             className={`${styles.rln_input}${errors.sender ? ` ${styles['rln_input--error']}` : ''}`}
                             value={formState.sender}
@@ -294,6 +296,7 @@ export const RootLoginNotificationAdmin = () => {
                         </label>
                         <Input
                             type="text"
+                            size="big"
                             id="rln-subject"
                             className={styles.rln_input}
                             value={formState.subject}
